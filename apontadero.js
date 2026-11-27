@@ -1,5 +1,5 @@
 (() => {
-  const origem = 'https://modolog-apontadero.pages.dev';
+  const origem = 'https://modolog-central.pages.dev';
   const incorporado = window.parent !== window && new URLSearchParams(location.search).get('apontadero') === '1';
   if (!incorporado) return;
   // A aplicação nunca aceita credenciais de um endereço pai diferente.

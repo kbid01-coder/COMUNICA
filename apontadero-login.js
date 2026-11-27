@@ -1,5 +1,5 @@
 (() => {
-  const origem = 'https://modolog-apontadero.pages.dev';
+  const origem = 'https://modolog-central.pages.dev';
   const canal = 'modolog-apontadero-login-v2';
   const tentativa = location.hash.slice(1);
   if (window.parent === window || !/^[0-9a-f-]{36}$/.test(tentativa)) return;
