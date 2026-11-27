@@ -1,0 +1,14 @@
+COMUNICA | CORREÇÃO DE PUBLICAÇÃO E SAÍDA NO APONTADERO V3
+
+Publique o conteúdo deste ZIP na raiz do projeto exclusivo do Comunica:
+https://modolog-comunica.pages.dev/
+
+Mantenha as variáveis existentes do Supabase do projeto no Cloudflare.
+Este pacote inclui o site completo e preserva a pasta functions.
+Se o deploy for pelo repositório, copie os arquivos para a raiz do
+repositório do Comunica e mantenha os demais arquivos do projeto.
+
+Depois de publicar, abra o endereço acima. Ele deve mostrar o cabeçalho
+do Comunica. Volte ao APONTADERO e abra a aba Comunica. Para encerrar a
+sessão integrada, use Sair no cabeçalho da Central. No Comunica aberto
+separadamente, o botão Sair continua disponível. Não há SQL novo.

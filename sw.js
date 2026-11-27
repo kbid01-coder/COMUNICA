@@ -1,7 +1,8 @@
-// V46: shell offline. Nunca interceptar /api nem armazenar respostas autenticadas.
-const CACHE='modolog-apr-dds-shell-qr-dds-v02-apontadero-3';const SHELL=['/','/index.html','/qrcode-local.js','/eixo-localiza.js','/logo-estampa.png','/manifest.webmanifest','/icon-192.png','/icon-512.png','/apple-touch-icon.png','/logo-cabecalho-modolog.jpg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('modolog-apr-dds-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api'))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/index.html')));return}if(SHELL.includes(u.pathname)){e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(c=>c||fetch(e.request)));}});
-self.addEventListener('push',e=>{let data={};try{data=e.data?e.data.json():{}}catch{}const title=String(data.title||'MODOLOG APR & DDS').slice(0,100);const body=String(data.body||'Você tem um aviso sobre uma APR.').slice(0,240);e.waitUntil(self.registration.showNotification(title,{body,icon:'/icon-192.png',badge:'/icon-192.png',tag:String(data.tag||'apr-vencimento'),data:{url:'/'}}))});
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{for(const client of list){if('focus'in client)return client.focus()}return clients.openWindow('/')}))});
+const CACHE='modolog-comunica-v1-8-7-apontadero-3-comunica-saida';
+self.addEventListener('install',event=>{self.skipWaiting();});
+self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('modolog-comunica-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})());});
+self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting();});
+self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET')return;const url=new URL(req.url);if(url.origin!==self.location.origin)return;
+// API e verificação de versão não devem receber resposta antiga do cache.
+if(url.pathname.startsWith('/api')||url.pathname.startsWith('/functions/')||url.pathname==='/version.json')return;
+event.respondWith((async()=>{try{const res=await fetch(req,{cache:'no-store'});if(res.ok&&url.pathname!=='/version.json'){const cache=await caches.open(CACHE);await cache.put(req,res.clone());}return res;}catch(err){const cached=await caches.match(req,{ignoreSearch:url.pathname==='/'||url.pathname==='/index.html'});if(cached)return cached;if(req.mode==='navigate'){const home=await caches.match('/');if(home)return home;}throw err;}})());});
