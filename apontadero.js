@@ -5,11 +5,13 @@
   // A aplicação nunca aceita credenciais de um endereço pai diferente.
   const nonce = crypto.randomUUID();
   const canal = 'modolog-apontadero';
-  const enviar = tipo => window.parent.postMessage({ canal, tipo, nonce }, origem);
+  const enviar = (tipo, extras = {}) => window.parent.postMessage({ canal, tipo, nonce, ...extras }, origem);
   let iniciado = false;
   window.modologApontadero = {
     sair: () => enviar('sair'),
     login: () => enviar('login'),
+    renovar: sessao => enviar('renovada', { sessao }),
+    invalidar: () => enviar('invalidada'),
     receber(ativar) {
       window.addEventListener('message', async ({ source, origin, data }) => {
         if (iniciado || source !== window.parent || origin !== origem || data?.canal !== canal ||
