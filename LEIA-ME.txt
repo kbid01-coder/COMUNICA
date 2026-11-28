@@ -1,5 +1,10 @@
-MODOLOG COMUNICA V1.8.7 - ICONE IPHONE
+CABEÇALHO UNIFICADO — RDO, APR/DDS, TREINAMENTOS E COMUNICA
 
-Inclui apple-touch-icon 180x180 com URL exclusiva para iOS e atualiza manifest e versao de cache. Nenhuma alteracao na comunicacao.
+Substitua o arquivo apontadero.js na raiz de cada um dos quatro
+repositórios. É o mesmo arquivo para os quatro. Faça o commit em
+cada repositório e aguarde os deploys no Cloudflare Pages.
 
-Publique todos os arquivos no GitHub/Cloudflare Pages. No iPhone, o icone da tela inicial pode permanecer em cache mesmo com o site atualizado; se isso ocorrer, remova SOMENTE o atalho da tela inicial e adicione novamente pelo Safari. Nao apague dados do Safari nem a conta. O login pode precisar ser refeito caso o atalho seja removido.
+Este pacote pressupõe que o app já abre dentro do APONTADERO
+e que seu index.html já carrega apontadero.js para receber a sessão.
+
+Depois dos deploys, feche e reabra o APONTADERO e teste os quatro apps.
