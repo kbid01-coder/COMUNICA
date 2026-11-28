@@ -36,15 +36,15 @@
   if (window.parent === window || params.get('apontadero') !== '1') return;
   const apps = {
     localiza: ['LOCALIZA', '.app > header.top'],
-    checklist: ['CHECKLIST', 'body > header', '#menuRodape', '.header-user'],
-    rdo: ['RDO', 'body > header', '#rdoNavigation', '.user-header'],
-    apr: ['APR/DDS', 'body > header.modolog-brand-header', '#menuRodape, nav.tabs', '#header-account'],
+    checklist: ['CHECKLIST', 'body > header', '#menuRodape'],
+    rdo: ['RDO', 'body > header', '#rdoNavigation'],
+    apr: ['APR/DDS', 'body > header.modolog-brand-header', '#menuRodape, nav.tabs'],
     treinamentos: ['TREINAMENTOS', 'body > header', '#menuRodape'],
-    comunica: ['COMUNICA', 'body > header', '#app nav', '.app-update-actions'],
+    comunica: ['COMUNICA', 'body > header', '#app nav'],
   };
   const app = params.get('app');
   if (!Object.hasOwn(apps, app)) return;
-  const [titulo, headerSelector, navSelector, acoesSelector] = apps[app];
+  const [titulo, headerSelector, navSelector] = apps[app];
   const enviar = (tipo, dados = {}) => window.parent.postMessage({ canal, app, tipo, ...dados }, origem);
   const estados = { on: 'Conectado', searching: 'Buscando sinal', off: 'Desligado' };
   const gpsIcon = '<path d="m6 16 2-2m2-2 2-2m-1-5 3-3 6 6-3 3zM2 14l3-3 6 6-3 3zM13 12a7 7 0 0 1 7 7m-7-2a2 2 0 0 1 2 2M10 8l6 6"/>';
@@ -83,26 +83,70 @@
     reportar();
   }
 
-  function criarOpcoes(nav, controles, cadastros) {
-    if (!nav || !controles) return;
+  function criarOpcoes(nav, header) {
+    const checklist = app === 'checklist';
+    if (!nav || (!checklist && app !== 'comunica')) return;
+
     const dialogo = document.createElement('dialog');
     dialogo.className = 'apontadero-opcoes';
     dialogo.setAttribute('aria-label', 'Opções do ' + titulo);
     const fechar = criarBotao('Fechar opções', '×');
     fechar.onclick = () => dialogo.close();
-    controles.classList.add('apontadero-controles');
     const abrir = criarBotao('Opções do ' + titulo, svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'));
     abrir.setAttribute('aria-haspopup', 'dialog');
     abrir.onclick = () => dialogo.showModal();
-    if (cadastros) {
-      controles.prepend(cadastros);
-      cadastros.title = 'Cadastros e usuários';
-      cadastros.setAttribute('aria-label', cadastros.title);
-      const rotulo = cadastros.querySelector('span');
-      if (rotulo) rotulo.textContent = 'Cadastros';
-      cadastros.addEventListener('click', () => dialogo.close(), { capture: true });
+
+    const acoes = document.createElement('div');
+    acoes.className = 'apontadero-controles';
+    const adicionar = (rotulo, seletor) => {
+      const controle = header.querySelector(seletor);
+      if (!controle) return;
+      const acao = criarBotao(rotulo, '');
+      acao.textContent = rotulo;
+      acao.onclick = () => {
+        dialogo.close();
+        controle.click();
+      };
+      acoes.append(acao);
+    };
+
+    if (checklist) {
+      adicionar('Cadastros', '#checklistMenuToggle');
+      adicionar('Atualizar', '#modologRefreshScreen');
+      const guia = document.createElement('div');
+      guia.className = 'apontadero-guia';
+      guia.hidden = true;
+      const instrucoes = document.createElement('p');
+      instrucoes.textContent = 'No iPhone, abra o Checklist pelo ícone dele na Tela de Início e toque no sino para ativar ou desativar os lembretes. Se ainda não tiver o ícone, abra o Checklist no Safari e toque em Compartilhar → Adicionar à Tela de Início.';
+      const link = document.createElement('a');
+      link.href = 'https://modolog-cloudflare-teste.pages.dev/';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Abrir Checklist';
+      guia.append(instrucoes, link);
+      const notificacoes = criarBotao('Notificações', '');
+      notificacoes.textContent = 'Notificações';
+      notificacoes.setAttribute('aria-expanded', 'false');
+      notificacoes.onclick = () => {
+        guia.hidden = !guia.hidden;
+        notificacoes.setAttribute('aria-expanded', String(!guia.hidden));
+      };
+      acoes.append(notificacoes, guia);
+      adicionar('Minha senha', '.checklist-password-icon');
+      const ajudaOriginal = header.querySelector('.checklist-help-icon');
+      if (ajudaOriginal) {
+        const ajuda = document.createElement('a');
+        ajuda.href = ajudaOriginal.href;
+        ajuda.target = '_blank';
+        ajuda.rel = 'noopener noreferrer';
+        ajuda.textContent = 'Ajuda';
+        acoes.append(ajuda);
+      }
+    } else {
+      adicionar('Atualizar app', '#appUpdate');
     }
-    dialogo.append(fechar, controles);
+
+    dialogo.append(fechar, acoes);
     document.body.append(dialogo);
     nav.append(abrir);
   }
@@ -153,13 +197,10 @@
     if (!header) return;
     iniciado = true;
 
-    const anterior = header.querySelector('.apontadero-faixa');
     const nav = navSelector && (document.querySelector('#menuRodape') || document.querySelector(navSelector));
-    const controles = acoesSelector && (header.querySelector(acoesSelector) || document.querySelector(acoesSelector));
     const gps = app === 'localiza' && header.querySelector('#gps');
-    const cadastros = app === 'checklist' && header.querySelector('#checklistMenuToggle');
     const estilo = document.createElement('style');
-    estilo.textContent = ".apontadero-cabecalho.apontadero-cabecalho {\n display:block!important;position:sticky!important;top:0;z-index:15;min-height:0!important;\n padding:0!important;margin:0!important;border:0!important;background:#1a2125!important;color:#f1f3f4!important\n}\nbody.checklist-login > .apontadero-checklist.apontadero-checklist,.apontadero-oculto {display:none!important}\n.apontadero-faixa {\n display:grid;grid-template-columns:44px minmax(45px,86px) minmax(0,1fr) 46px;align-items:center;\n gap:7px;min-height:58px;padding:5px 9px;border-bottom:1px solid #39434a;box-sizing:border-box\n}\n.apontadero-faixa > img {width:100%!important;height:34px!important;object-fit:contain}\n.apontadero-faixa > strong {color:#ff8b42!important;font:800 clamp(13px,4vw,22px)/1.15 system-ui,sans-serif;letter-spacing:.03em;margin:0}\n.apontadero-faixa .apontadero-menu-central,.apontadero-faixa .apontadero-gps {\n display:grid!important;place-items:center;width:44px;min-height:44px;margin:0!important;\n padding:0!important;border:1px solid #57646d;border-radius:9px;background:#303a40;color:white;font:700 21px/1 system-ui\n}\n.apontadero-faixa .apontadero-gps {background:#3d282a;color:#ff9e99;border-color:#725055}\n.apontadero-faixa .apontadero-gps[data-gps=on] {background:#233c32;color:#8ee4b8;border-color:#3c6555}\n.apontadero-faixa .apontadero-gps[data-gps=searching] {background:#3d3426;color:#ffd788;border-color:#665336}\n.apontadero-faixa .gps svg,.apontadero-gps svg {width:23px;height:23px}\nbody.apontadero-com-rodape {padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}\nbody .apontadero-rodape.apontadero-rodape {\n position:fixed!important;z-index:90;inset:auto 0 0!important;width:100%!important;max-width:none!important;\n display:flex!important;gap:5px!important;align-items:center;justify-content:space-around;\n margin:0!important;padding:6px 9px calc(7px + env(safe-area-inset-bottom,0px))!important;\n background:#1a2125!important;border:0!important;border-top:1px solid #39434a!important;\n overflow-x:auto;box-sizing:border-box\n}\nbody .apontadero-rodape.apontadero-rodape > button {\n flex:1 0 34px;min-width:34px!important;width:auto!important;min-height:44px!important;\n display:grid!important;place-items:center;margin:0!important;padding:0!important;\n border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;\n color:#f1f3f4!important;box-shadow:none!important\n}\nbody .apontadero-rodape.apontadero-rodape > button[aria-current=page],\nbody .apontadero-rodape.apontadero-rodape > button.active {color:#ff8b42!important;background:#332820!important}\nbody .apontadero-rodape.apontadero-rodape > button.hidden,\nbody .apontadero-rodape.apontadero-rodape > button[hidden],\nbody.consulta-treinamentos .apontadero-rodape [data-rodape=admin] {display:none!important}\n.apontadero-rodape > button > span {display:none!important}\n.apontadero-rodape > button > svg {display:block!important;width:22px!important;height:22px!important;color:inherit!important}\n.apontadero-opcoes {\n position:fixed;inset:auto 8px calc(64px + env(safe-area-inset-bottom,0px)) auto;\n width:min(330px,calc(100vw - 16px));margin:0;padding:12px;box-sizing:border-box;\n background:#242b30;color:white;border:1px solid #57646d;border-radius:12px\n}\n.apontadero-opcoes::backdrop {background:#0007}\n.apontadero-opcoes .apontadero-controles {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}\n.apontadero-opcoes #checklistMenuToggle {display:grid;min-width:44px}\n.apontadero-opcoes #who,.apontadero-opcoes #headerLoggedUser,\n.apontadero-opcoes .checklist-logout-icon,.apontadero-opcoes #rdoLogout,\n.apontadero-opcoes .modolog-logout-button,.apontadero-opcoes #logout {display:none!important}\n@media print {.apontadero-cabecalho.apontadero-cabecalho,.apontadero-rodape.apontadero-rodape,.apontadero-opcoes {display:none!important}}\nbody.checklist-login > .apontadero-rodape.apontadero-rodape,\nbody:not(:has(#home:not(.hidden),#adminPanel:not(.hidden))) .apontadero-rodape.apontadero-rodape[data-apontadero-app=treinamentos],\nbody .apontadero-rodape.apontadero-rodape[hidden] {display:none!important}\nbody #menuRodape.apontadero-rodape[data-apontadero-app=apr] {bottom:var(--apr-viewport-bottom,0px)!important}\n";
+    estilo.textContent = ".apontadero-cabecalho.apontadero-cabecalho {\n display:block!important;position:sticky!important;top:0;z-index:15;min-height:0!important;\n padding:0!important;margin:0!important;border:0!important;background:#1a2125!important;color:#f1f3f4!important\n}\nbody.checklist-login > .apontadero-checklist.apontadero-checklist,.apontadero-oculto {display:none!important}\n.apontadero-faixa {\n display:grid;grid-template-columns:44px minmax(45px,86px) minmax(0,1fr) 46px;align-items:center;\n gap:7px;min-height:58px;padding:5px 9px;border-bottom:1px solid #39434a;box-sizing:border-box\n}\n.apontadero-faixa > img {width:100%!important;height:34px!important;object-fit:contain}\n.apontadero-faixa > strong {color:#ff8b42!important;font:800 clamp(13px,4vw,22px)/1.15 system-ui,sans-serif;letter-spacing:.03em;margin:0}\n.apontadero-faixa .apontadero-menu-central,.apontadero-faixa .apontadero-gps {\n display:grid!important;place-items:center;width:44px;min-height:44px;margin:0!important;\n padding:0!important;border:1px solid #57646d;border-radius:9px;background:#303a40;color:white;font:700 21px/1 system-ui\n}\n.apontadero-faixa .apontadero-gps {background:#3d282a;color:#ff9e99;border-color:#725055}\n.apontadero-faixa .apontadero-gps[data-gps=on] {background:#233c32;color:#8ee4b8;border-color:#3c6555}\n.apontadero-faixa .apontadero-gps[data-gps=searching] {background:#3d3426;color:#ffd788;border-color:#665336}\n.apontadero-faixa .gps svg,.apontadero-gps svg {width:23px;height:23px}\nbody.apontadero-com-rodape {padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}\nbody .apontadero-rodape.apontadero-rodape {\n position:fixed!important;z-index:90;inset:auto 0 0!important;width:100%!important;max-width:none!important;\n display:flex!important;gap:5px!important;align-items:center;justify-content:space-around;\n margin:0!important;padding:6px 9px calc(7px + env(safe-area-inset-bottom,0px))!important;\n background:#1a2125!important;border:0!important;border-top:1px solid #39434a!important;\n overflow-x:auto;box-sizing:border-box\n}\nbody .apontadero-rodape.apontadero-rodape > button {\n flex:1 0 34px;min-width:34px!important;width:auto!important;min-height:44px!important;\n display:grid!important;place-items:center;margin:0!important;padding:0!important;\n border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;\n color:#f1f3f4!important;box-shadow:none!important\n}\nbody .apontadero-rodape.apontadero-rodape > button[aria-current=page],\nbody .apontadero-rodape.apontadero-rodape > button.active {color:#ff8b42!important;background:#332820!important}\nbody .apontadero-rodape.apontadero-rodape > button.hidden,\nbody .apontadero-rodape.apontadero-rodape > button[hidden],\nbody.consulta-treinamentos .apontadero-rodape [data-rodape=admin] {display:none!important}\n.apontadero-rodape > button > span {display:none!important}\n.apontadero-rodape > button > svg {display:block!important;width:22px!important;height:22px!important;color:inherit!important}\n.apontadero-opcoes {\n position:fixed;inset:auto 8px calc(64px + env(safe-area-inset-bottom,0px)) auto;\n width:min(330px,calc(100vw - 16px));margin:0;padding:12px;box-sizing:border-box;\n background:#242b30;color:white;border:1px solid #57646d;border-radius:12px\n}\n.apontadero-opcoes::backdrop {background:#0007}\n.apontadero-opcoes .apontadero-controles {display:grid;gap:6px;margin-top:8px}\n.apontadero-controles > button,.apontadero-controles > a {\n display:flex;align-items:center;min-height:44px;padding:8px 12px;margin:0;\n border:1px solid #57646d;border-radius:8px;background:#303a40;color:#f1f3f4;\n box-sizing:border-box;font:600 15px system-ui;text-align:left;text-decoration:none\n}\n.apontadero-guia {padding:0 10px 8px;font:400 14px/1.45 system-ui}\n.apontadero-guia p {margin:6px 0}\n.apontadero-guia a {display:inline-flex;align-items:center;min-height:44px;color:#ffb17d}\nbody.apontadero-integrado-treinamentos.app-shell-on {padding-left:0}\nbody.apontadero-integrado-treinamentos > header.apontadero-treinamentos {height:auto;box-shadow:none}\nbody.apontadero-integrado-treinamentos :is(#sidebarToggle,#appMobileMenu,#appSidebar) {display:none!important}\n.apontadero-treinamentos .apontadero-faixa > strong {font-size:clamp(12px,3.6vw,22px);overflow-wrap:anywhere}\nbody > header.modolog-brand-header.apontadero-oculto {display:none!important}\n@media print {.apontadero-cabecalho.apontadero-cabecalho,.apontadero-rodape.apontadero-rodape,.apontadero-opcoes {display:none!important}}\nbody.checklist-login > .apontadero-rodape.apontadero-rodape,\nbody:not(:has(#home:not(.hidden),#adminPanel:not(.hidden))) .apontadero-rodape.apontadero-rodape[data-apontadero-app=treinamentos],\nbody .apontadero-rodape.apontadero-rodape[hidden] {display:none!important}\nbody #menuRodape.apontadero-rodape[data-apontadero-app=apr] {bottom:var(--apr-viewport-bottom,0px)!important}\n";
     document.head.append(estilo);
 
     const faixa = document.createElement('div');
@@ -186,11 +227,19 @@
     }
 
     configurarRodape(nav);
-    criarOpcoes(nav, controles, cadastros);
-    anterior?.remove();
-    for (const filho of header.children) filho.classList.add('apontadero-oculto');
-    header.classList.add('apontadero-cabecalho', 'apontadero-' + app);
-    header.prepend(faixa);
+    criarOpcoes(nav, header);
+    if (app === 'apr') {
+      const unificado = document.createElement('header');
+      unificado.className = 'apontadero-cabecalho apontadero-apr';
+      header.classList.add('apontadero-oculto');
+      header.before(unificado);
+      unificado.append(faixa);
+    } else {
+      for (const filho of header.children) filho.classList.add('apontadero-oculto');
+      header.classList.add('apontadero-cabecalho', 'apontadero-' + app);
+      header.prepend(faixa);
+    }
+    document.body.classList.add('apontadero-integrado-' + app);
     enviar('pronto');
   });
   if (document.readyState === 'loading') {
