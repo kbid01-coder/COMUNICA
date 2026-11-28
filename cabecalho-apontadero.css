@@ -1,0 +1,51 @@
+.apontadero-cabecalho.apontadero-cabecalho {
+  display: block !important;
+  position: sticky !important;
+  top: 0;
+  z-index: 15;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: #242b30 !important;
+  color: #f1f3f4 !important;
+}
+body.checklist-login > .apontadero-checklist.apontadero-checklist { display: none !important; }
+.apontadero-cabecalho > .apontadero-oculto { display: none !important; }
+.apontadero-faixa {
+  display: grid;
+  grid-template-columns: 44px minmax(38px, 78px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 57px;
+  padding: 5px 9px;
+  border-bottom: 1px solid #44515a;
+  box-sizing: border-box;
+}
+.apontadero-faixa > img { width: 100% !important; height: 34px !important; object-fit: contain; }
+.apontadero-faixa > strong {
+  color: #ff8b42 !important;
+  font: 800 clamp(14px, 4vw, 23px)/1.15 system-ui,sans-serif;
+  letter-spacing: .04em;
+  margin: 0;
+}
+.apontadero-faixa .apontadero-menu-central, .apontadero-opcoes > summary {
+  display: inline-grid; place-items: center; min-height: 44px; min-width: 44px;
+  margin: 0 !important; padding: 0 6px !important; box-sizing: border-box;
+  background: #303a40 !important; color: #fff !important;
+  border: 1px solid #57646d !important; border-radius: 8px; cursor: pointer;
+}
+.apontadero-menu-central { font: 700 21px/1 system-ui,sans-serif !important; }
+.apontadero-opcoes > summary { font: 600 12px/1 system-ui,sans-serif; list-style: none; }
+.apontadero-opcoes > summary::-webkit-details-marker { display: none; }
+.apontadero-opcoes[open] > :not(summary) {
+  position: absolute; right: 9px; top: 100%; width: max-content;
+  max-width: calc(100vw - 18px); background: #303a40; padding: 10px;
+  border: 1px solid #57646d; border-radius: 8px; color: #fff;
+  box-sizing: border-box;
+}
+.apontadero-opcoes #checklistMenuToggle { display: grid; min-width: 44px; }
+.apontadero-opcoes #who, .apontadero-opcoes #headerLoggedUser,
+.apontadero-opcoes .checklist-logout-icon, .apontadero-opcoes #rdoLogout,
+.apontadero-opcoes .modolog-logout-button, .apontadero-opcoes #logout { display: none !important; }
+@media print { .apontadero-cabecalho.apontadero-cabecalho { display: none !important; } }
