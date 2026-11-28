@@ -27,6 +27,26 @@ body.apontadero-integrado-comunica #radioAccountCard {
  #comunicaNavegacao button{margin:0;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 }
 @media print{#comunicaNavegacao{display:none!important}}
+
+/* O APONTADERO também usa o ícone e o rótulo do rodapé do aplicativo. */
+.apontadero-rodape > button > .modolog-tab-icon {
+  display:grid!important;
+  place-items:center;
+  width:min(42px,100%);
+  height:28px;
+  border-radius:8px;
+}
+.apontadero-rodape > button > .modolog-tab-icon > svg {
+  display:block;
+  width:20px;
+  height:20px;
+}
+.apontadero-rodape > button > span:not(.modolog-tab-icon):not(.rdo-nav-long):not(.modolog-tab-long) {
+  display:block!important;
+  font-size:10px;
+  font-weight:700;
+  line-height:1.1;
+}
 </style>
 </head><body>
 <header><div><b>MODOLOG</b><small>SERVIÇOS E LOCAÇÕES · COMUNICA</small></div><div class="app-update-actions"><button id="appUpdate" type="button" class="secondary">Atualizar app</button><button id="logout" class="secondary hidden">Sair</button></div></header><main><div id="alert" class="status hidden"></div><div id="updateNotice" class="update-notice hidden" role="status"><span id="updateNoticeText"></span> <button id="updateNow" type="button">Atualizar agora</button></div><section id="login" class="card"><h2>Entrar no MODOLOG COMUNICA</h2><form id="loginForm"><label>E-mail<input id="email" type="email" required autocomplete="username"></label><label>Senha<input id="password" type="password" required autocomplete="current-password"></label><button>Entrar</button></form><p class="muted">Utilize suas credenciais MODOLOG. Usuários exclusivos têm acesso apenas ao COMUNICA.</p></section>
